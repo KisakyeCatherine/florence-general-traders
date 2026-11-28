@@ -1,0 +1,55 @@
+# Florence General Traders - Apache rules (cPanel / XAMPP)
+Options -Indexes
+DirectoryIndex index.php
+ErrorDocument 404 /404.php
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# ---- Force HTTPS site-wide (enable on the live server, leave commented on localhost) ----
+# RewriteCond %{HTTPS} !=on
+# RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+# RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# ---- Block direct web access to config, SQL, docs, git and includes ----
+RewriteRule ^(includes|database|docs)(/|$) - [F,L]
+RewriteRule ^(config\.php|config\.local\.php.*|\.git.*|README\.md|\.gitignore)$ - [F,L]
+
+# ---- Friendly URLs ----
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+RewriteRule ^category/([a-z0-9-]+)/?$ shop.php?cat=$1 [L,QSA]
+RewriteRule ^product/([a-z0-9-]+)/?$ product.php?slug=$1 [L,QSA]
+RewriteRule ^blog/([a-z0-9-]+)/?$ post.php?slug=$1 [L,QSA]
+
+# /about -> about.php, /shop -> shop.php, etc.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.php -f
+RewriteRule ^([a-z0-9-]+)/?$ $1.php [L,QSA]
+</IfModule>
+
+# ---- Security headers (also sent by PHP) ----
+<IfModule mod_headers.c>
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "SAMEORIGIN"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# ---- Hide sensitive file types ----
+<FilesMatch "\.(sql|md|log|sample|bak|ini)$">
+Require all denied
+</FilesMatch>
+
+# ---- Performance: compression and browser caching ----
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml application/xml
+</IfModule>
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType image/jpeg "access plus 1 year"
+ExpiresByType image/png "access plus 1 year"
+ExpiresByType image/webp "access plus 1 year"
+ExpiresByType image/svg+xml "access plus 1 month"
+ExpiresByType text/css "access plus 1 month"
+ExpiresByType application/javascript "access plus 1 month"
+</IfModule>

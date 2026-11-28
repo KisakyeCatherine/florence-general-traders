@@ -1,0 +1,9 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /cart
+Disallow: /checkout
+Disallow: /order-success
+Disallow: /includes/
+Disallow: /database/
+
+Sitemap: https://www.example.com/sitemap.xml

@@ -1,0 +1,8 @@
+config.local.php
+uploads/*
+!uploads/.htaccess
+*.zip
+*.log
+.DS_Store
+config.php
+.sql
